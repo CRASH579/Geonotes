@@ -1,0 +1,20 @@
+# Keep local connections, exports and recovery snapshots out of the public tree.
+.env
+.env.*
+!.env.example
+*.local
+.vercel/
+*.dump
+*.dump.sha256
+*.sqlite*
+*.pem
+*.key
+*.p12
+*service-account*.json
+*firebase-adminsdk*.json
+legacy/
+snapshots/
+backups/
+exports/
+.tools/
+.DS_Store

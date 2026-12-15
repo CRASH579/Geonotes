@@ -1,0 +1,117 @@
+.folio h2 span,.hometown svg{color:var(--mint)}
+.hometown{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--sub);gap:7px;margin:0 0 21px 3px}
+.folio .hero h1{font-size:clamp(80px,9.3vw,144px);line-height:.92;letter-spacing:-.063em}
+.folio .hero-text p{max-width:23em;margin:28px 0 30px}
+.folio .hero-text strong{font-weight:620;color:var(--ink)}
+.folio .hero-actions{gap:25px}
+.social{display:inline-flex;align-items:center;gap:3px;font-weight:650;font-size:15px;letter-spacing:-.025em}
+.social svg{width:16px;transition:transform .28s}
+.social:hover{color:var(--mint)}
+.social:hover svg{transform:translate(2px,-2px)}
+.folio .visual{margin-left:-9%;margin-right:-5%}
+.desk{aspect-ratio:1.42}
+@media(min-width:761px){.folio .hero{padding-top:clamp(20px,2.8vw,48px);padding-bottom:clamp(68px,7.2vw,110px)}}
+.arcade{justify-content:center;position:relative;margin-top:-3%}
+.arcade .action{transition:all .23s var(--ease);border-color:#b4befe47;padding-inline:20px 16px;gap:11px}
+.arcade .action:hover{color:var(--ink);background:#30304b;box-shadow:0 5px 27px #161122b0}
+.arcade svg:first-child{color:var(--mint);width:23px;height:23px}
+.arcade svg:last-child{width:16px}
+.work-title{margin-bottom:50px}
+.work details:first-of-type{border-top:1px solid var(--line)}
+.work summary{font:600 clamp(21px,2.5vw,39px)/1.18 var(--title);letter-spacing:-.045em;padding:30px 0;display:grid;grid-template-columns:58px 1fr 22% 33px;gap:18px}
+.work summary small{font:550 clamp(14px,1.2vw,17px) Jakarta;color:var(--sub);letter-spacing:-.02em}
+.work summary>svg{width:30px;height:30px}
+.piece-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;background:color-mix(in srgb,currentColor 9%,var(--bg));transition:transform .35s var(--spring)}
+.piece-icon svg{width:27px;height:27px}
+.work details[open] .piece-icon{transform:rotate(-7deg)}
+.work-copy{max-width:800px;padding:0 0 28px 76px}
+.work-copy p{padding:0 0 15px;font-size:clamp(16px,1.18vw,19px)}
+.work-copy .text-link{font-size:16px}
+.requests{margin:14px 0 16px;background:var(--mantle);border-radius:24px;padding:24px;border:1px solid var(--line)}
+.requests .request-bars{display:grid;gap:4px;grid-template-columns:repeat(30,1fr);margin:24px 0}
+.requests .request-bars span{height:7px;border-radius:2px;background:var(--surface);animation:pop-in .3s var(--spring)}
+.requests .request-bars span.active{background:var(--mint)}
+.requests p{padding:0;font-size:15px}
+.requests strong{color:var(--ink)}
+.experience{display:grid;grid-template-columns:38% 1fr;gap:5%}
+.experience .text-link{margin-top:22px}
+.experience ol{list-style:none;margin:0;padding:0 0 0 12px}
+.experience li{position:relative;border-left:1px solid var(--surface);padding:0 0 52px 35px}
+.experience li:before{content:'';position:absolute;width:13px;height:13px;border-radius:20px;background:var(--surface);left:-7px;top:10px;outline:6px solid var(--bg)}
+.experience li:first-child:before{background:var(--mint);box-shadow:0 0 24px var(--mint)}
+.experience li:last-child{border-color:transparent;padding-bottom:0}
+.experience h3{font-size:clamp(1.5rem,2vw,2rem)}
+.experience time{font-size:14px;font-weight:600;color:var(--muted)}
+.job-role{margin:10px 0;color:var(--teal);font-size:16px;font-weight:600}
+.job-role i{padding:0 4px;color:var(--muted)}
+.experience li p{color:var(--sub);max-width:38em}
+.contact p{margin:20px 0 24px;color:var(--sub);font-size:clamp(16px,1.4vw,21px)}
+.contact>.row{gap:20px}
+.contact a{font:550 clamp(1.27rem,3.3vw,3.4rem)/1.23 var(--title);letter-spacing:-.045em}
+.contact a:hover{color:var(--mint)}
+.contact a svg{width:1em;height:1em}
+.puzzle{width:min(570px,calc(100% - 36px))}
+.puzzle p{color:var(--sub);font-size:15px}
+.tiles{background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;aspect-ratio:1;width:100%;border:3px solid var(--bg);border-radius:7px;overflow:hidden}
+.tiles i{border-radius:2px}
+.question,.options{display:grid;align-items:center;gap:2%;justify-content:center}
+.question{grid-template-columns:1fr 4% 1fr 2% 1fr 4% 1fr;margin:26px 0;color:var(--teal)}
+.question>b,.question>div{display:grid;place-items:center;aspect-ratio:1;width:100%;font-size:30px;border:1px dashed var(--muted);border-radius:8px}
+.question svg{width:100%}
+.options{grid-template-columns:1fr 1fr 1fr}
+.options button{width:100%;padding:12px;font:600 16px var(--title);background:var(--base);border-radius:18px;border:1px solid var(--line)}
+.options .tiles{max-width:106px;margin:0 auto 8px}
+.options button:hover{border-color:var(--sub)}
+.options .wrong{border-color:var(--rose);color:var(--rose)}
+.options .right{border-color:var(--mint);color:var(--mint)}
+.solution{color:var(--teal);line-height:1.4;min-height:32px;margin:18px 0 0;font-size:14px}
+.solution span{display:inline-flex;align-items:center;gap:8px}
+.puzzle .action{margin-top:10px}
+@media(max-width:1020px){
+ .folio .hero-actions{gap:16px}
+ .folio .hero-text>p{max-width:90%}
+ .folio .hero h1{font-size:10vw}
+ .social{font-size:14px}
+ .experience{grid-template-columns:32% 1fr}
+}
+@media(max-width:760px){
+ .folio .brand .handle{display:inline}
+ .folio .hero h1{font-size:clamp(72px,17.5vw,110px)}
+ .hometown{justify-content:center;margin-bottom:15px}
+ .folio .hero-text p{max-width:23em;margin:21px auto}
+ .folio .visual{margin:0;width:min(105%,550px)}
+ .folio .hero{gap:10px;padding-top:20px;padding-bottom:22px}
+ .folio .hero-actions{gap:18px}
+ .folio .section-nav button{padding:0 13px;font-size:13px}
+ .social{font-size:14px}
+ .folio .spin-tools{bottom:4%}
+ .folio .desk{aspect-ratio:1.42}
+ .arcade{margin-top:-9px}
+ .arcade .action{font-size:14px;height:44px}
+ .work-title{flex-direction:column;align-items:flex-start;gap:9px;margin-bottom:25px}
+ .work summary{grid-template-columns:42px 1fr 23px;gap:6px 13px;padding:22px 0;letter-spacing:-.035em}
+ .work summary small{grid-column:2;font-size:13px}
+ .piece-icon{grid-row:1/3;width:41px;height:41px;border-radius:13px}
+ .piece-icon svg{width:22px}
+ .work summary>svg{grid-column:3;grid-row:1/3;width:22px}
+ .work-copy{padding:0 0 16px}
+ .requests{padding:16px}
+ .experience{grid-template-columns:100%;gap:30px}
+ .experience .text-link{margin-top:10px}
+ .experience li{padding:0 0 36px 23px}
+ .experience li .row{align-items:flex-start;flex-direction:column-reverse;gap:6px}
+ .experience time{font-size:13px}
+ .experience li:before{top:3px}
+ .job-role{font-size:14px}
+ .contact a{font-size:5.8vw}
+ .contact a svg{width:.92em}
+ .puzzle{width:100%}
+ .question{margin:22px 0}
+ .options button{padding:9px}
+ .solution{min-height:22px}
+}
+@media(max-width:380px){
+ .folio .hero-actions{gap:13px}
+ .social{font-size:13px}
+ .folio .section-nav button{padding:0 10px;font-size:12px}
+}

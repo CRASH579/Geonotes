@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://geonotes.in/">
+  <title>GeoNotes</title>
+  <style>
+    body{margin:0;min-height:100svh;display:grid;place-items:center;background:#11111b;color:#cdd6f4;font:1rem system-ui}
+    main{text-align:center}h1{font-size:clamp(2.8rem,10vw,5rem);letter-spacing:-.06em;margin:0 0 1.3rem}
+    nav{display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap}
+    a{display:inline-block;border-radius:4rem;padding:.9rem 1.35rem;text-decoration:none;color:#00feb5;font-weight:650}
+    a:first-child{background:#00feb5;color:#11111b}a:focus-visible{outline:3px solid #89b4fa}
+  </style>
+  <script>
+    // Keep historic paths useful. Never forward tokens, private pins or arbitrary redirect targets.
+    const route=(location.hash.startsWith('#/')?location.hash.slice(1):location.pathname)
+      .split(/[?#]/,1)[0].replace(/^\/geonotes(?:-gh)?(?=\/|$)/i,'').replace(/\/+$/,'')
+    const target=new Map([
+      ['/login','https://web.geonotes.in/?signin=1'],
+      ['/signup','https://web.geonotes.in/?signup=1'],
+      ['/map','https://web.geonotes.in/'],
+      ['/web','https://web.geonotes.in/'],
+      ['/about','https://utkarsh.geonotes.in/'],
+      ['/portfolio','https://utkarsh.geonotes.in/'],
+      ['/resume','https://utkarsh.geonotes.in/Utkarsh-Jain.pdf'],
+      ['/resume.pdf','https://utkarsh.geonotes.in/Utkarsh-Jain.pdf'],
+      ['/projects','https://utkarsh.geonotes.in/#work'],
+      ['/privacy','https://geonotes.in/privacy/'],
+      ['/terms','https://geonotes.in/terms/']
+    ]).get(route)||'https://geonotes.in/'
+    if(location.origin!==new URL(target).origin)location.replace(target)
+  </script>
+</head>
+<body>
+  <main><h1>GeoNotes</h1><nav>
+    <a href="https://web.geonotes.in/">Open the map</a>
+    <a href="https://geonotes.in/">GeoNotes home</a>
+    <a href="https://utkarsh.geonotes.in/">Portfolio</a>
+  </nav></main>
+</body>
+</html>

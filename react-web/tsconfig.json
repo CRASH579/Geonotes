@@ -1,13 +1,10 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ],
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["src/*"]
-    }
-  }
+ "compilerOptions": {
+    "target":"ES2022", "lib":["ES2023", "DOM", "DOM.Iterable"],
+    "types":["vite/client","node"], "module":"ESNext","moduleResolution":"bundler",
+    "skipLibCheck":true,"noEmit":true, "jsx":"react-jsx","verbatimModuleSyntax":true,
+    "strict":true,"noUnusedLocals":true,"noUnusedParameters":true,
+    "allowImportingTsExtensions":true,"noFallthroughCasesInSwitch":true
+ },
+ "include":["src","vite.config.ts","playwright.config.ts","tests/**/*ts"]
 }

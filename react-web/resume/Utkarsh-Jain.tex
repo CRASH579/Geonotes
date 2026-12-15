@@ -1,0 +1,113 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{iftex}
+\ifPDFTeX
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-0.6in}
+\addtolength{\textheight}{1.2in}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{\scshape\raggedright\large}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{7pt}{4pt}
+
+\newcommand{\resumeItem}[1]{\item{\small #1\par}}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+  \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\
+    \textit{\small #3} & \textit{\small #4} \\
+  \end{tabular*}\vspace{-4pt}
+}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in,label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.2in,label=$\bullet$,itemsep=2pt,parsep=0pt,topsep=1pt]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-2pt}}
+
+\begin{document}
+\begin{center}
+  {\Huge \scshape Utkarsh Jain} \\ \vspace{2pt}
+  \small Gurugram, Haryana, India $|$
+  \href{mailto:utkarsh57917@gmail.com}{utkarsh57917@gmail.com} \\
+  \href{https://linkedin.com/in/utkarshjain579}{linkedin.com/in/utkarshjain579} $|$
+  \href{https://github.com/CRASH579}{github.com/CRASH579}
+\end{center}
+
+\section{Summary}
+{\small AI Research Engineer working on \textbf{LLM evaluation} and \textbf{coding agents}. Builds Python
+harnesses for reasoning benchmarks and ships software for assessments and human review.
+Previous work spans multi-tenant freight services and data delivery across three clouds.\par}
+
+\section{Experience}
+\resumeSubHeadingListStart
+  \resumeSubheading{Ethara AI}{Gurugram, Haryana}{AI Research Engineer}{Mar 2026 -- Present}
+  \resumeItemListStart
+    \resumeItem{Designed 2D reasoning games in \textbf{Python} for ARC-AGI-3, then developed the harness
+      and ran benchmark trajectories for Claude, Gemini and Kimi.}
+    \resumeItem{Helped build a coding-agent harness with \textbf{Aider} and \textbf{Harbor} to reproduce
+      software packages. Extended it from Python to TypeScript/JavaScript, Rust, C++, Ruby, Java and Go.}
+    \resumeItem{Develop reproducible evaluation tasks, datasets and Python prototypes for research
+      on agent behavior, with sandboxed execution, automated scoring and reporting.}
+    \resumeItem{Built a proctored assessment platform with automatic cohort creation and configurable
+      AI-generated tests. After a live assessment exhausted database connections, reduced API traffic from \textbf{300+ requests to two per candidate} by loading
+      the full test once, handling navigation locally and submitting answers together.}
+    \resumeItem{Led a Hindi-to-English transcription project and built the software reviewers used to
+      assign recordings and check transcripts with AI assistance.}
+    \resumeItem{Built and maintained project management, task assignment and analytics for the internal
+      operations platform.}
+    \resumeItem{Contributed to a web analysis tool that turned site assets and design patterns
+      into product specifications.}
+  \resumeItemListEnd
+
+  \resumeSubheading{Fastcurve Services}{Noida, Uttar Pradesh}{Software Engineer}{Aug 2025 -- Mar 2026}
+  \resumeItemListStart
+    \resumeItem{Built backend services, data pipelines and end-to-end features for a multi-tenant
+      freight management platform using \textbf{NestJS} and \textbf{Vue.js}.}
+  \resumeItemListEnd
+
+  \resumeSubheading{NielsenIQ}{Pune, Maharashtra}{Software Engineer I}{Oct 2022 -- Mar 2025}
+  \resumeItemListStart
+    \resumeItem{Built \textbf{Python} data delivery pipelines on Linux for AWS, Google Cloud and Azure.}
+    \resumeItem{Implemented OAuth 2.0 access controls with Azure Active Directory and automated
+      deployments with GitHub Actions and Jenkins.}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in,label={}]
+  \item{\small
+    \textbf{AI and Evaluation:} LLM benchmarking, agent evaluation, dataset curation, Python harnesses, scoring rubrics, Aider, Harbor \\
+    \textbf{Languages:} Python, TypeScript, JavaScript, SQL \\
+    \textbf{Frameworks:} NestJS, Vue.js, React \\
+    \textbf{Cloud \& DevOps:} AWS, Google Cloud, Azure, Docker, Linux, CI/CD
+  }
+\end{itemize}
+
+\section{Projects}
+\begin{itemize}[leftmargin=0.15in,label={},itemsep=0pt]
+  \item{\small
+    \href{https://geonotes.in/}{\textbf{GeoNotes} $|$ \underline{geonotes.in}} $|$ Built a map for private and shared notes with React, Supabase and PostGIS. \\
+    \href{https://utkarsh.geonotes.in/}{\textbf{Portfolio} $|$ \underline{utkarsh.geonotes.in}} $|$ Designed a 3D desk with three reasoning puzzles in React and Three.js.
+  }
+\end{itemize}
+
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading{SRM Institute of Science and Technology}{Chennai, India}
+    {B.Tech in Computer Science and Engineering (Cloud Computing)}{CGPA: 9.0/10}
+\resumeSubHeadingListEnd
+\end{document}
