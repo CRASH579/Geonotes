@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Flag, LockKeyhole, Maximize2, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Flag, Maximize2, RotateCcw } from 'lucide-react'
 import { Rail } from '../shared/ui'
 import { links } from '../shared/urls'
 import { defaultPlace, locationLink } from '../map/domain'
@@ -92,7 +92,7 @@ export function JStudio(){
   return <section id="jstudio" className="chapter" aria-labelledby="studio-title">
     <div className="row between wrap">
       <h2 id="studio-title">JStudio</h2>
-      <a className="story-link" href={links.github+'/j-studio'} target="_blank" rel="noreferrer"><LockKeyhole/> Private GitHub repo <ArrowUpRight/></a>
+      <a className="story-link" href={links.github+'/j-studio'} target="_blank" rel="noreferrer">GitHub <ArrowUpRight/></a>
     </div>
     <p>I’m building a macOS music workstation around Strudel. Moving a note in the piano roll or changing a drum pattern updates the same JavaScript I edit by hand.</p>
     <Gallery name="JStudio" caption="Night Bus · Interface prototype" views={studioViews}/>

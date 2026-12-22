@@ -123,13 +123,13 @@ test('a direct JStudio link lands in the gallery on a fresh page',async({page})=
 })
 
 for(const project of [
-  {name:'JStudio',repo:'j-studio',label:'Private GitHub repo',views:['Code','Session','Arrangement']},
-  {name:'GeoNotes',repo:'Geonotes',label:'GitHub',views:['Map','Nearby','Compose','Share']}
+  {name:'JStudio',repo:'j-studio',views:['Code','Session','Arrangement']},
+  {name:'GeoNotes',repo:'Geonotes',views:['Map','Nearby','Compose','Share']}
 ])test(project.name+' links to GitHub and opens each displayed screenshot at full size',async({page},info)=>{
   await go(page,project.name)
   const section=page.getByRole('region',{name:project.name})
   await expect(page.getByRole('heading',{name:project.name,exact:true})).toBeInViewport()
-  await expect(section.getByRole('link',{name:project.label})).toHaveAttribute('href','https://github.com/CRASH579/'+project.repo)
+  await expect(section.getByRole('link',{name:'GitHub',exact:true})).toHaveAttribute('href','https://github.com/CRASH579/'+project.repo)
   const phone=project.name==='GeoNotes'&&info.project.name==='phone'
   const suffix=project.name==='JStudio'?'.png':phone?'-phone.webp':'.webp'
   for(const view of project.views){
