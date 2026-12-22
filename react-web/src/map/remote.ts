@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type {Account,Coord,Note,Place,Scope,Composer,ImportStatus} from './domain'
-import {pair} from './domain'
+import {lookup} from './domain'
 import {links} from '../shared/urls'
 
 const url=import.meta.env.VITE_SUPABASE_URL
@@ -66,10 +66,11 @@ type Feature={properties:Record<string,string>,geometry?:{coordinates?:number[]}
 let lastQuery=0
 const searchCache=new Map<string,Place[]>()
 export async function findPlace(text:string,signal:AbortSignal):Promise<Place[]>{
-  const q=text.trim()
+  const input=lookup(text,links.map)
+  if('error' in input)throw issue(input.error)
+  if('place' in input)return [input.place]
+  const q=input.query
   if(!q)return []
-  const pin=pair(q)
-  if(pin)return [{...pin,name:'',detail:'Coordinates'}]
   if(q.length<3)throw issue('Enter at least three characters or a latitude and longitude.')
   const cached=searchCache.get(q)
   if(cached)return cached
@@ -81,7 +82,7 @@ export async function findPlace(text:string,signal:AbortSignal):Promise<Place[]>
   const places=(data.features||[]).flatMap(({properties:p,geometry:g})=>{
     const [lng,lat]=g?.coordinates||[]
     const name=p.name||p.street||p.city||''
-    if(!Number.isFinite(lng)||!Number.isFinite(lat))return []
+    if(!Number.isFinite(lng)||!Number.isFinite(lat)||Math.abs(lng)>180||Math.abs(lat)>90)return []
     const detail=Array.from(new Set([p.district,p.city,p.state,p.country].filter(x=>x&&x!==name))).join(', ')
     return [{lat,lng,name:name.slice(0,180),detail}]
   })

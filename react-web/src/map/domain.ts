@@ -28,6 +28,7 @@ export type AdminDesk={
 export const audienceNames:Record<Audience,string>={private:'Only me',friends:'Friends',group:'Group',public:'Public'}
 export const accessNames:Record<Access,string>={invite:'Invite only',friends:'Friends of the owner',public:'Anyone can join'}
 export const defaultPlace:Place={lat:28.61293,lng:77.22949,name:'India Gate',detail:'New Delhi, India'}
+export const picnic:Place={lat:28.5937,lng:77.2209,name:'Lodhi Garden',detail:'New Delhi, India'}
 export const colors=['mint','blue','peach','violet','pink','butter']
 export const names:Record<Scope,string>={nearby:'Nearby',public:'Public',mine:'My notes',saved:'Saved',friends:'From friends',groups:'Groups',trash:'Trash'}
 export const palette:Record<string,string>={mint:'#00feb5',violet:'#b4befe',blue:'#89b4fa',peach:'#fab387',pink:'#f5c2e7',butter:'#f9e2af'}
@@ -43,15 +44,58 @@ export function distance(m:number,units:Units='km'){
 export const coords=(p:Coord)=>p.lat.toFixed(5)+', '+p.lng.toFixed(5)
 export const date=(s:string)=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric'}).format(new Date(s))
 export function pair(text:string):Coord|null{
-  const t=text.trim().match(/^([-+]?\d+(?:\.\d+)?)\s*,\s*([-+]?\d+(?:\.\d+)?)$/)
+  const t=text.trim().match(/^([-+]?\d+(?:\.\d+)?(?:e-?\d{1,3})?)\s*,\s*([-+]?\d+(?:\.\d+)?(?:e-?\d{1,3})?)$/i)
   if(!t)return null
   const [lat,lng]=t.slice(1).map(Number)
   return Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null
 }
 export const uuid=(s:string|null)=>s&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(s)?s:null
-export function requestedPlace(search:string):Place|null{
+function placeLabel(value:string|null){
+  // A URL may be sent by anyone. Show a plain, single-line label with no bidi controls.
+  return value?.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,100)||''
+}
+export function requestedPlace(search:string,hash=''):Place|null{
   const p=new URLSearchParams(search),loc=pair(p.get('lat')+','+p.get('lng'))
-  return loc&&{...loc,name:''}
+  if(!loc||p.getAll('lat').length!==1||p.getAll('lng').length!==1)return null
+  const landmark=[defaultPlace,picnic].find(l=>l.lat===loc.lat&&l.lng===loc.lng)
+  if(landmark)return {...landmark}
+  const label=placeLabel(new URLSearchParams(hash.replace(/^#/,'')).get('place'))
+  return label?{...loc,name:label,detail:'Shared label'}:{...loc,name:''}
+}
+
+export function locationLink(base:string,place:Place,includeLabel=false){
+  const url=new URL(base)
+  url.search=new URLSearchParams({lat:String(place.lat),lng:String(place.lng)}).toString()
+  const name=placeLabel(place.name)
+  url.hash=includeLabel&&name?new URLSearchParams({place:name}).toString():''
+  return url.href
+}
+
+export type Lookup={place:Place}|{error:string}|{query:string}
+// Coordinates and GeoNotes links are local inputs, never third-party place searches.
+export function lookup(value:string,base:string):Lookup{
+  const q=value.trim()
+  const pin=pair(q)
+  if(pin)return {place:{...pin,name:'',detail:'Coordinates'}}
+  if(/^[-+.,e\d\s]+$/i.test(q)&&q.includes(','))return {error:'Latitude must be between −90 and 90, longitude between −180 and 180.'}
+  if(/:\/|^(?:www\.|\/\/|[a-z][\w+.-]*:)|[?&#](?:lat|lng|note|code|place|access_token|refresh_token)=/i.test(q)){
+    try{
+      const url=new URL(q),here=new URL(base)
+      const approved=url.origin==='https://web.geonotes.in'&&url.pathname==='/'||
+        url.origin===here.origin&&url.pathname===here.pathname
+      if(approved&&!url.username&&!url.password&&!url.searchParams.has('note')){
+        const location=requestedPlace(url.search,url.hash)
+        if(location)return {place:location}
+      }
+    }catch{/* Malformed links stay on the device. */}
+    return {error:'Paste a GeoNotes location link or a latitude and longitude. Open a shared note in its own tab.'}
+  }
+  if(q.length>120)return {error:'Use a place name or address up to 120 characters long.'}
+  return {query:q}
+}
+
+export function rememberPlace(places:Place[],selected:Place){
+  return [selected,...places.filter(p=>coords(p)!==coords(selected))].slice(0,5)
 }
 export function asCsv(notes:Note[]){
   const cell=(v:unknown)=>{

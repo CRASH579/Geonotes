@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Bookmark, Check, ChevronLeft, ChevronRight, Crosshair, EyeOff, Flag, Globe2, MapPin, Navigation, Pencil, Plus, RotateCcw, Share2, Trash2 } from 'lucide-react'
+import { ArrowRight, Bookmark, Check, Copy, ChevronLeft, ChevronRight, Crosshair, EyeOff, Flag, Globe2, MapPin, Navigation, Pencil, Plus, RotateCcw, Share2, Trash2, QrCode } from 'lucide-react'
 import { links } from '../shared/urls'
 import { CopyButton,Modal } from '../shared/ui'
-import { asDraft, audienceNames,coords,date,distance,names,pinColor, type Note, type Composer, type Audience, type Scope,type Account,type Coord,type Place } from './domain'
+import { PhoneCode } from '../shared/phoneCode'
+import { asDraft, audienceNames,coords,date,distance,names,pinColor,locationLink, type Note, type Composer, type Audience, type Scope,type Account,type Coord,type Place } from './domain'
 import { audienceIcons, Avatar, Badge, Empty, Field, NoteTile, Problem, SearchBox, useJob, Wait,type ConfirmAction } from './parts'
 import { rpc,saveNote } from './remote'
 const audiences:Audience[]=['private','friends','group','public']
@@ -43,12 +44,22 @@ export function ComposerDialog({draft,account,change,move,close,saved}:{
     </form>
   </Modal>
 }
-type LocationProps={p:Place,write:()=>void,share:()=>void}
-export function PlaceCard({p,write,share}:LocationProps){
-  return <div className="place-card">
-    <h2>{p.name||'Dropped pin'}</h2>
+type LocationProps={p:Place,current:boolean,write:()=>void,share:()=>void}
+export function PlaceCard({p,current,write,share}:LocationProps){
+  const [copied,set]=useState(false)
+  useEffect(()=>{
+    if(!copied)return
+    const timer=window.setTimeout(()=>set(false),1800)
+    return ()=>window.clearTimeout(timer)
+  },[copied])
+  useEffect(()=>set(false),[p.lat,p.lng])
+  return <div className={'place-card'+(current?' device-place':'')}>
+    {!current&&<h2>{p.name||'Dropped pin'}</h2>}
     {p.detail&&<p>{p.detail}</p>}
-    <div className="row geo-small"><MapPin size={14}/>{coords(p)}</div>
+    <button className="row geo-small place-coords" type="button" aria-label="Copy coordinates" onClick={async()=>{
+      try{await navigator.clipboard.writeText(coords(p));set(true)}
+      catch{window.prompt('Copy coordinates',coords(p))}
+    }}><MapPin size={14}/>{coords(p)}{copied?<Check size={14}/>:<Copy size={14}/>}<span role="status">{copied?'Copied':''}</span></button>
     <div className="row">
       <button className="action grow" onClick={write}><Plus/> Add note here</button>
       <Directions p={p}/>
@@ -106,16 +117,26 @@ export function ReportDialog({n,close,submitted}:{n:Note,close:()=>void,submitte
   </Modal>
 }
 export function Share({note,place,close}:{note?:Note,place?:Place,close:()=>void}){
-  const url=note?links.map+'?note='+note.id:links.map+'?lat='+place!.lat+'&lng='+place!.lng
-  const title=note?.title||place?.name||'Pinned place'
+  const [label,include]=useState(false)
+  const [scan,toggle]=useState(false)
+  const url=note?links.map+'?note='+note.id:locationLink(links.map,place!,label)
+  const title=note?'GeoNotes note':label&&place?.name||'Pinned place'
   const job=useJob()
-  return <Modal title={note?'Share note':'Share location'} onClose={close}><div className="stack">
+  return <Modal title={note?'Share note':'Share location'} onClose={close} extra="share-dialog"><div className="stack">
     <p>{note?(note.audience==='private'?'This note is private. The link opens only for you.':'The link keeps the current audience. It won’t grant access to anyone else.'):'This link shares the exact coordinates of the selected place.'}</p>
+    {!note&&place?.name&&<label className="name-share">
+      <input type="checkbox" checked={label} onChange={e=>include(e.target.checked)}/>
+      <span>Include place name <strong>{place.name}</strong></span>
+    </label>}
     <input readOnly aria-label="Share link" value={url} onFocus={e=>e.target.select()}/>
-    <div className="row wrap"><CopyButton text={url} label="Copy link"/>
+    <div className="row wrap"><CopyButton key={url} text={url} label="Copy link"/>
       {typeof navigator.share==='function'&&<button className="action" onClick={()=>job.run(async()=>{
         try{await navigator.share({title,url})}catch(e){if((e as Error).name!=='AbortError')throw e}
-      })}><Share2/> Share</button>}</div><Problem error={job.error}/>
+      })}><Share2/> Share</button>}
+      <button className="action ghost" aria-expanded={scan} onClick={()=>toggle(!scan)}><QrCode/>{scan?'Hide QR':'QR code'}</button>
+    </div>
+    {scan&&<PhoneCode url={url} label={note?'Note link QR code':'Location link QR code'}/>}
+    <Problem error={job.error}/>
   </div></Modal>
 }
 export type NoteView={scope:Scope,query:string,offset:number,group?:string}

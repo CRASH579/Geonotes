@@ -156,3 +156,36 @@ details p{padding:0 5% 26px 0;color:var(--sub);animation:pop-in .24s var(--ease)
  .examples button{font-size:11px;gap:6px}
  .section-nav button{padding:0 11px}
 }
+
+/* Pins move with the physical model. Positions below keep the static view useful, too. */
+.hero .visual:before,.hero .visual:after{right:0}
+.city-target{position:absolute;left:49%;top:17.5%;width:max(13%,44px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;touch-action:manipulation}
+.city-target[data-marker="1"]{left:20.5%;top:44%;width:max(9%,44px)}
+.city-target[data-marker="2"]{left:78.5%;top:58%;width:max(9%,44px)}
+.city-target:hover{box-shadow:0 0 0 2px #ffffff99}
+.city-target:active{box-shadow:0 0 0 3px #f6f4ff}
+.city-target:focus-visible{outline-color:#fff}
+.map-bubble{padding:11px 16px 12px;text-align:left;min-width:194px;z-index:240}
+.map-bubble:after{left:var(--pointer,50%)}
+.pin-audience{font-size:12px;display:flex;align-items:center;gap:6px;font-weight:700}
+.map-bubble .pin-caption{display:block;padding:0;margin-top:3px}
+.spin-tools{z-index:245}
+.visual[data-example="1"] .map-bubble{left:max(106px,20.5%);top:38%}
+.visual[data-example="2"] .map-bubble{left:min(calc(100% - 102px),78.5%);top:52%}
+@media(max-width:760px){
+ .hero{gap:clamp(57px,10vw,68px);overflow:visible}
+ .map-bubble{min-width:160px;padding:8px 13px 9px}
+ .map-bubble .pin-caption{margin-top:2px}
+ .pin-audience{font-size:11px}
+ .pin-audience svg{width:12px;height:12px}
+ .city-target[data-marker="0"]{width:45px}
+ .examples button{min-height:38px}
+}
+.header-links{grid-column:3;justify-self:end;display:flex;align-items:center;gap:22px}
+.header-links .action{height:45px}
+.to-phone{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;font-weight:640}
+.to-phone:hover{color:var(--mint)}
+.handoff .sheet-body{padding:28px}
+.handoff .sheet-body p{font-size:15px;margin:20px 0}
+@media(max-width:1120px){.to-phone{display:none}}
+@media(max-width:760px){.header-links .action{height:42px;font-size:14px;padding:0 16px}}

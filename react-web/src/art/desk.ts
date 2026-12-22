@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {box,group,round,ball,combine,shade,tube,painted,type Parent,type SceneModel,type P} from './model'
-import { pigments,trial } from './tiles'
+import { drawScreen } from './screen'
 
 const cream='#e8ddd2',paper='#fff2df',plum='#343347',light='#b6b3d7',shadow='#827f9b'
 const mint='#00e7a1', coral='#ff8986', toffee='#f4bf95',lilac='#ad9bf4'
@@ -114,44 +114,7 @@ function monitor(b:Parent){
   return painted(tv,3.234,2.123,0,2.37,1.457,820,540)
 }
 function draw(screen:ReturnType<typeof painted>,step:number,blink:boolean){
-  const c=screen.ctx
-  c.fillStyle='#101329'
-  c.fillRect(0,0,820,540)
-  c.fillStyle='#7878a5';c.font='bold 27px monospace'
-  c.fillText('UJ / REASONING LAB',32,58)
-  c.fillStyle='#00feb5';c.fillText('●',746,56)
-  if(step===0){
-    const cat=['00010000000001000','00011000000011000','00012100000121000','00012211111221000','00011111111111000','00111441114411100','00111441114411100','00111111211111100','00011111111111000','10001111111110000','01001111111110000','00111111111111000','00011111111111000']
-    cat.forEach((row,y)=>[...row].forEach((color,x)=>{
-      if(!Number(color))return
-      c.fillStyle=color==='4'?(blink&&y===5?'#00feb5':'#101329'):pigments[+color]
-      c.fillRect(195+x*25,87+y*25,26,26)
-    }))
-    c.fillStyle='#101329'
-    for(const i of [-1,1]){
-      c.fillRect(404+i*14-9,284,18,7)
-      c.fillRect(404+i*25-4,278,8,10)
-      c.fillStyle='#eff1ff'
-      if(!blink)c.fillRect(406+i*62,218,9,9)
-      c.fillStyle='#101329'
-      for(let j=0;j<2;j++)c.fillRect(404+i*159-28,258+j*23,56,6)
-    }
-    c.font='bold 33px monospace';c.fillStyle='#b4befe'
-    c.fillText('> hello, world'+(blink?'':'_'),254,483)
-  }else{
-    const task=trial((step-1)%3)
-    for(const [i,grid] of [task.sample,task.result].entries()){
-      grid.forEach((row,y)=>row.forEach((v,x)=>{
-        c.fillStyle=pigments[v]
-        c.fillRect(61+i*428+x*55,132+y*55,51,51)
-      }))
-    }
-    c.fillStyle='#fff2df';c.font='bold 64px monospace';c.fillText('→',388,289)
-    c.font='bold 30px monospace';c.fillStyle='#b4befe'
-    c.fillText('> trial 0'+(((step-1)%3)+1)+(blink?'':'_'),295,483)
-  }
-  c.fillStyle='#05031c1c'
-  for(let y=0;y<540;y+=5)c.fillRect(0,y,820,2)
+  drawScreen(screen.ctx,step,blink)
   screen.update()
 }
 export function desk():SceneModel{

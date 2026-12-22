@@ -1,0 +1,14 @@
+@import '../shared/base.css';
+
+body{--title:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-family:var(--title);background:var(--mantle);min-height:100svh;display:grid;place-items:center;text-align:center;padding:36px 16px}
+.sign{display:flex;gap:12px;align-items:center;justify-content:center;color:var(--mint);font:600 16px var(--title)}
+h1{font-size:clamp(36px,7vw,72px);letter-spacing:-.04em;margin:18px 0 36px}
+nav{display:flex;flex-wrap:wrap;max-width:320px;gap:8px 20px;justify-content:center;align-items:center}
+nav .action{border-radius:4px;font-size:14px;height:38px;padding-inline:14px}
+nav .action:hover:not(:disabled){transform:none;box-shadow:none}
+.more{font-size:15px;display:flex;align-items:center;min-height:44px;color:var(--sub)}
+.more:hover{color:var(--mint)}
+@media(max-width:400px){
+ .action{padding-inline:13px;font-size:14px}
+ .more{font-size:13px}
+}

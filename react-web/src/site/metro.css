@@ -1,0 +1,117 @@
+.metro.sheet{width:min(896px,calc(100vw - 42px));border-radius:5px;--yard:var(--base);--signal:var(--butter);background:var(--mantle);border:1px solid var(--surface1);box-shadow:none}
+.metro.sheet::backdrop{background:#11111be8;backdrop-filter:none;-webkit-backdrop-filter:none}
+.metro .sheet-body{position:relative;background:none;padding:0;border:0}
+.metro .sheet-head{margin:0;padding:12px 24px;background:var(--base);border-bottom:1px solid var(--line)}
+.metro .sheet-head h2{font-size:22px}
+.metro-play{position:relative;display:grid;grid-template-columns:54% 1fr;grid-template-rows:min-content auto 1fr;padding:22px 30px 30px 16px;gap:12px 38px;outline:none}
+.metro-heading{display:grid;grid-template-columns:1fr auto;align-self:end;align-items:center;padding-top:8px;gap:12px}
+.metro-heading h3{font-size:clamp(23px,3vw,31px);grid-column:span 2}
+.metro-progress{display:flex;align-items:center;gap:24px;position:relative;width:fit-content}
+.metro-progress:before{content:"";position:absolute;inset:calc(50% - 1.5px) 12px;pointer-events:none;background:var(--surface2)}
+.metro-progress span{display:grid;width:29px;height:29px;place-items:center;z-index:1;color:var(--sub);border-radius:50%;background:var(--surface);font:700 15px var(--title)}
+.metro-progress [aria-current],.metro-progress span.done{color:var(--bg);background:var(--mint)}
+.metro .instructions{font-size:16px;line-height:1.6}
+.instructions strong,.link-mark{color:var(--signal)}
+.metro-yard{grid-row:1/4;grid-column:1;align-self:center;position:relative;min-width:0;padding:22px 29px 0 34px}
+.metro-grid{position:relative;display:grid;aspect-ratio:1;box-shadow:0 0 0 4px var(--surface);border-radius:4px;background:var(--bg)}
+.track{position:relative;border-radius:5px;background:var(--yard);box-shadow:inset 0 0 0 1px var(--surface1);min-width:0;min-height:0;transition:background .16s;cursor:pointer;user-select:none;-webkit-touch-callout:none}
+.track[aria-disabled=true]{cursor:default}
+.track.fixed{background:var(--mantle)}
+.track.fault{outline:3px solid var(--rose);outline-offset:-3px;
+  background:color-mix(in srgb,var(--rose) 30%,var(--base));animation:shudder .3s var(--ease)}
+.track.linked{background:color-mix(in srgb,var(--peach) 18%,var(--base));box-shadow:inset 0 0 0 1px var(--peach)}
+.track:focus-visible{outline-offset:-2px;outline:3px solid var(--mint);z-index:3}
+.track:not([aria-disabled=true]):active{background:var(--surface2)}
+@media(hover:hover){.track[aria-disabled=false]:hover{background:var(--surface1);box-shadow:inset 0 0 0 2px var(--lavender)}}
+.metro-rails,.metro-sky,.metro-animation{width:100%;height:100%;pointer-events:none;position:absolute;inset:0}
+.metro-rails{transition:transform .23s var(--spring);border-radius:4px}
+.metro-animation{overflow:visible;z-index:4}
+.track:has(.station){z-index:1}
+.station{position:absolute;display:grid;place-items:center;inset:50% auto auto 50%;transform:translate(-50%,-50%);color:var(--bg);background:var(--signal);border-radius:50%;width:clamp(24px,4.7vw,33px);aspect-ratio:1;font:700 17px/1 var(--title);border:2px solid var(--bg);box-shadow:0 0 0 2px var(--signal)}
+.station.reached{background:var(--mint);box-shadow:0 0 0 2px var(--mint)}
+.link-mark{position:absolute;top:0;left:3px;line-height:1.1;font-size:18px;filter:drop-shadow(0 2px 1px #111)}
+.entrance,.destination{position:absolute;display:block;top:calc(50% - 8px);width:22px;height:16px}
+.entrance{left:-23px;background:#00feb544}
+.destination{right:-23px;background:#f9e2af55}
+.destination span{position:absolute;bottom:3px;left:8px;width:15px;height:25px;border-left:3px solid var(--signal)}
+.destination span:before{content:"";display:block;border-top:7px solid transparent;border-left:13px solid var(--signal);border-bottom:7px solid transparent}
+.track small{position:absolute;color:var(--sub);font:600 11px/1 var(--title)}
+.column-mark{top:-20px;left:50%;transform:translateX(-50%)}
+.row-mark{top:50%;left:-32px;transform:translateY(-50%)}
+.metro-handles{display:flex;flex-direction:column;align-self:stretch;justify-content:flex-end;gap:15px;padding-bottom:4px}
+.metro-tools{gap:6px;justify-content:space-between}
+.metro-tools button{display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;border-radius:4px;padding:10px 12px;min-height:44px;background:var(--base);flex:1}
+.metro-tools button svg{width:16px;height:16px}
+.metro-tools button:not(:disabled):hover{background:var(--surface)}
+.metro-tools button[aria-pressed=true]{color:var(--signal)}
+.conductor{color:var(--sub);min-height:3.2em;font-size:14px;line-height:1.55}
+.conductor.clear{color:var(--mint)}
+.conductor.error{color:var(--rose)}
+.metro .depart{width:100%;height:42px;font-size:15px}
+.see-ticket{align-self:center;font-size:14px}
+.souvenir{display:grid;justify-items:center;padding:30px;gap:24px;position:relative;overflow:hidden}
+.ticket{border-radius:4px;max-width:420px;background:var(--surface);color:var(--text);overflow:hidden;border:1px solid var(--surface1);animation:reveal .2s var(--ease)}
+.metro.finished{max-width:538px}
+.ticket-art{height:92px;background:var(--base);position:relative;border-bottom:2px solid var(--mint)}
+.ticket-art svg{position:absolute;bottom:0;inset-inline:0;margin:auto;width:min(186px,60%);animation:pull-in 1s var(--ease)}
+.ticket-paper{display:grid;padding:0 26px 22px;gap:14px;text-align:center}
+.ticket-stops{display:flex;justify-content:space-between;gap:4px;padding-block:14px;border-bottom:1px solid var(--line)}
+.ticket-stops span{display:flex;font-size:11px;line-height:1.3;letter-spacing:-.015em;font-weight:720;gap:4px;align-items:center}
+.ticket-stops span svg{width:15px;height:15px;background:var(--mint);border-radius:50%;color:var(--bg);padding:2px}
+.ticket h3{color:inherit;font-size:30px;outline:none;margin-top:9px}
+.ticket p{font-weight:530;font-size:14px;line-height:1.5}
+.ticket-stub{position:relative;display:grid;justify-items:center;border-top:2px dashed var(--line);padding-top:16px;gap:6px}
+.ticket-stub:before,.ticket-stub:after{content:"";height:28px;width:28px;border-radius:100%;background:var(--mantle);position:absolute;top:-15px;left:-39px}
+.ticket-stub:after{left:auto;right:-39px}
+.ticket-stub span{font-weight:720;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.ticket a{font:700 28px/1.2 var(--title);color:var(--mint);letter-spacing:-.04em}
+.ticket .action{height:40px;padding:0 16px;font-size:14px;margin-top:6px}
+@keyframes pull-in{from{transform:translateX(-300px)}}
+@keyframes shudder{25%{transform:translateX(4px)}60%{transform:translateX(-3px)}}
+@media(max-width:850px){
+ .metro-play{gap:10px 20px;grid-template-columns:51% 1fr;padding:14px 18px 22px 10px}
+ .metro-handles{gap:10px}
+ .metro-tools button{font-size:13px;padding-inline:7px}
+}
+@media(max-width:700px){
+ .metro.sheet{margin:auto;width:min(480px,calc(100vw - 16px));max-height:calc(100dvh - 18px);border-radius:5px}
+ .metro .sheet-head{padding:9px 15px 9px 20px}
+ .metro .sheet-head h2{font-size:23px}
+ .metro-play{display:flex;flex-direction:column;gap:8px;padding:10px 16px 16px}
+ .metro-heading{display:flex;width:100%;gap:12px;padding:0;align-items:center}
+ .metro-heading h3{font-size:20px;flex:1;letter-spacing:-.04em}
+ .metro-heading button{width:36px;height:36px}
+ .metro-progress{gap:9px}
+ .metro-progress span{width:22px;height:22px;font-size:13px}
+ .metro .instructions{font-size:14px;line-height:1.46}
+ .metro-yard{padding:22px 23px 5px 27px;width:min(100%,max(308px,calc(100dvh - 348px)))}
+ .row-mark{left:-25px}
+ .entrance{left:-16px;width:16px}
+ .destination{right:-17px;width:17px}
+ .destination span{left:5px}
+ .station{font-size:14px}
+ .link-mark{font-size:14px}
+ .metro-handles{display:grid;grid-template-columns:1fr;gap:8px;padding:0}
+ .conductor{font-size:13px;min-height:2.9em;line-height:1.4}
+ .metro .depart{height:47px}
+ .metro-tools button{min-height:40px;font-size:14px}
+ .souvenir{padding:15px;gap:19px}
+ .ticket-paper{padding-inline:14px}
+ .ticket-stub:before{left:-28px}
+ .ticket-stub:after{right:-28px}
+ .ticket-stops span{font-size:10px}
+ .ticket h3{font-size:26px}
+}
+@media(max-width:360px){
+ .metro-heading h3{font-size:17px}
+ .metro .instructions{font-size:13px}
+ .metro .metro-tools button{padding:6px;min-height:35px;font-size:12px}
+ .metro .sheet-head{padding-block:5px}
+ .metro-play{padding:5px 10px 10px;gap:4px}
+ .metro .track .station{width:20px;font-size:12px}
+ .ticket-stops span{font-size:9px}
+}
+
+.metro-heading .icon-btn{grid-column:2;grid-row:1}
+.track:has(.entrance) .row-mark{top:19%}
+@media(max-width:700px){.metro-heading .icon-btn{margin-left:auto}}

@@ -1,5 +1,6 @@
 import { palette, pinColor, type Coord, type Note, type Theme } from './domain.ts'
 
+export type DeviceFix=Coord&{accuracy:number}
 export type Mark={coord:Coord,note?:Note,notes?:Note[],selected?:boolean}
 export type OpenMap={
   host:HTMLDivElement, center:Coord,zoom:number,theme:Theme,
@@ -8,7 +9,15 @@ export type OpenMap={
 }
 export type Driver={
   go:(p:Coord,z?:number)=>void, zoomBy:(d:number)=>void, layer:(theme:Theme)=>void,
+  position:(p?:DeviceFix)=>void,
   marks:(marks:Mark[],me?:string)=>void, resize:()=>void, destroy:()=>void
+}
+export function deviceNode(){
+  const el=document.createElement('div')
+  el.className='device-dot'
+  el.setAttribute('role','img')
+  el.setAttribute('aria-label','Your current location')
+  return el
 }
 export function markerNode(m:Mark,me:string|undefined,open:OpenMap['open']){
   const btn=document.createElement('button')

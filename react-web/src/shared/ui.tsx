@@ -44,20 +44,39 @@ export function Rail<T extends string>({label,options,value,onChange,extra=''}:R
   </div>
 }
 
-export function SectionNav({options}:{options:Choice<string>[]}) {
+export function useCurrentSection(options:Choice<string>[]) {
   const [value,setValue]=useState(options[0].id)
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const sections=options.map(x=>document.getElementById(x.id))
+    // A client-rendered page can mount after the browser tries its fragment link.
+    const target=()=>sections.find(el=>el?.id===location.hash.slice(1))
+    if(!window.scrollY&&location.hash)target()?.scrollIntoView({behavior:'instant'})
     function update(){
-      const index=sections.findLastIndex(el=>el && el.getBoundingClientRect().top < window.innerHeight * .38)
       const bottom=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-5
-      setValue(options[bottom ? options.length-1 : Math.max(index,0)].id)
+      if(bottom){
+        // Short sections can share the last scroll position.
+        const selected=target()
+        setValue(selected&&selected.getBoundingClientRect().top>=0?selected.id:options[options.length-1].id)
+        return
+      }
+      const index=sections.findLastIndex(el=>el && el.getBoundingClientRect().top < window.innerHeight * .38)
+      setValue(options[window.scrollY>0?Math.max(index,0):0].id)
     }
     update()
     window.addEventListener('scroll',update,{passive:true})
     window.addEventListener('resize',update)
-    return ()=>{window.removeEventListener('scroll',update);window.removeEventListener('resize',update)}
+    window.addEventListener('hashchange',update)
+    return ()=>{
+      window.removeEventListener('scroll',update)
+      window.removeEventListener('resize',update)
+      window.removeEventListener('hashchange',update)
+    }
   },[options])
+  return value
+}
+
+export function SectionNav({options}:{options:Choice<string>[]}) {
+  const value=useCurrentSection(options)
   return <Rail label="Page sections" options={options} value={value} onChange={key=>{
     document.getElementById(key)?.scrollIntoView()
     history.replaceState(null,'','#'+key)

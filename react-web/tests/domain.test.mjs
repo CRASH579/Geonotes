@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {trial,puzzles} from '../src/art/tiles.ts'
-import {asCsv,asDraft,newDraft,defaultPlace,distance,uuid,requestedPlace,pair,pinColor} from '../src/map/domain.ts'
+import {asCsv,asDraft,newDraft,defaultPlace,distance,uuid,requestedPlace,pair,pinColor,picnic,locationLink,lookup,rememberPlace} from '../src/map/domain.ts'
 import {groupPins} from '../src/map/graphics.ts'
 
 test('a pin remains private unless the author chooses its audience',()=>{
@@ -45,15 +44,29 @@ test('CSV escapes quotes, line breaks and spreadsheet formulas without altering 
   assert.equal(distance(1609.344,'mi'),'1.0 mi')
   assert.equal(distance(105,'km'),'105 m')
 })
-test('each desk puzzle has exactly one provable answer, derived from the same rule as its example',()=>{
-  const transforms=[(m,y,x)=>m[y][4-x],(m,y,x)=>m[4-x][y],(m,y,x)=>[0,2,1,3][m[y][x]]]
-  assert.equal(puzzles.length,transforms.length)
-  for(const [i,rule] of transforms.entries()){
-    const task=trial(i)
-    const apply=m=>m.map((row,y)=>row.map((_,x)=>rule(m,y,x)))
-    assert.deepEqual(task.result,apply(task.sample))
-    assert.deepEqual(task.answer,apply(task.test))
-    assert.equal(new Set(task.choices.map(m=>m.flat().join(','))).size,3)
-    assert.equal(task.choices.filter(m=>m.flat().join()===task.answer.flat().join()).length,1)
+test('location links round trip without sending arbitrary text to search or silently including a label',()=>{
+  const root='https://web.geonotes.in/'
+  const pos={lat:28.4595,lng:77.0266,name:'Gurugram • अर्जुन मार्ग'}
+  const plain=locationLink(root,pos)
+  assert.equal(plain,root+'?lat=28.4595&lng=77.0266')
+  assert.deepEqual(lookup(plain,root).place,{lat:pos.lat,lng:pos.lng,name:''})
+  const named=locationLink(root,pos,true)
+  assert.equal(new URL(named).search,new URL(plain).search)
+  assert.equal(lookup(named,root).place.name,pos.name)
+  assert.equal(lookup('28.4595, 77.0266',root).place.lat,pos.lat)
+  assert.deepEqual(lookup(locationLink(root,picnic),root).place,picnic)
+  assert.deepEqual(lookup(locationLink(root,defaultPlace),root).place,defaultPlace)
+  const equator={lat:-1e-8,lng:2.3e-7,name:''}
+  assert.deepEqual(lookup(locationLink(root,equator),root).place,equator)
+  for(const value of ['91,75','12,190','1e9,0','geo:19,23','mailto:test@example.com','#access_token=test','//other.test','a'.repeat(121),'geo:?lat=2','?note=2','https://other.test/?lat=23&lng=77',root+'?lat=28&lat=18&lng=81',root+'?note=7',root+'?code=token']){
+    assert.ok(lookup(value,root).error,value)
   }
+  assert.equal(lookup(root+'?lat=28&lng=77#place=%E2%80%AEWelcome%0AHome',root).place.name,'Welcome Home')
+  assert.equal(lookup('New Delhi',root).query,'New Delhi')
+})
+test('recent selections refresh their position, de-duplicate and stop at five',()=>{
+  const points=[1,2,3,4,5,6].map(lng=>({lat:28,lng,name:'Gurugram'}))
+  const list=points.reduce(rememberPlace,[])
+  assert.deepEqual(list.map(x=>x.lng),[6,5,4,3,2])
+  assert.deepEqual(rememberPlace(list,points[3]).map(x=>x.lng),[4,6,5,3,2])
 })

@@ -3,9 +3,11 @@ import {createRoot} from 'react-dom/client'
 import type {User} from '@supabase/supabase-js'
 import {ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Crosshair, Layers, LocateFixed, MapIcon, MapPin, Minus, Moon, NotebookText, Plus, RotateCw, Search, Sun, UsersRound, X} from 'lucide-react'
 import {Brand, Rail} from '../shared/ui'
-import {coords,defaultPlace,distance,newDraft,requestedPlace,uuid,type Circle,type Composer,type Coord,type Note,type Place,type Scope,type Theme} from './domain'
+import {links} from '../shared/urls'
+import {coords,defaultPlace,distance,newDraft,requestedPlace,uuid,lookup,rememberPlace,type Circle,type Composer,type Coord,type Note,type Place,type Scope,type Theme} from './domain'
 import {auth,authFragment,authQuery,findPlace,listNotes,message,profile,type Profile} from './remote'
 import {Atlas} from './Atlas'
+import {useDeviceLocation} from './useDeviceLocation'
 import type {Driver} from './graphics'
 import {Auth,type Gate} from './Auth'
 import {Avatar,Confirm,Empty,NoteTile,Problem,Toast,useLoad,Wait,type ConfirmAction} from './parts'
@@ -17,12 +19,14 @@ import './map.css'
 
 type Area='map'|'notes'|'people'|'account'|'admin'|'search'|'stack'|'layers'
 type Intent='write'|'people'|'notes'|'open'|'account'
-type Popup='profile'|'compose'|'share'|'report'
-const initialPlace=requestedPlace(location.search)
+type Popup='profile'|'compose'|'share'|'report'|{share:Place}
+type Selection=Place|'device'|undefined
+const initialPlace=requestedPlace(location.search,location.hash)
 const deepLink=uuid(authQuery.get('note'))
 const authMessage=authQuery.get('error')||authFragment.get('error')
 const scopes={notes:'Notes',people:'People',account:'Account',admin:'Admin controls',layers:'Map style',search:'Places',stack:'At this pin',map:'Map'}
 const stored='geonotes:next'
+const compactMap=matchMedia('(max-width:760px) and (max-height:580px)')
 function continuation():{what:Intent,point?:Place,id?:string}|null{
   try{
     const item=JSON.parse(sessionStorage.getItem(stored)??'null')
@@ -39,7 +43,7 @@ function App(){
   const [center,setCenter]=useState<Coord>(origin),[zoom,setZoom]=useState(14)
   const [theme,setTheme]=useState<Theme>('night'),[radius,setRadius]=useState(15)
   const [area,panel]=useState<Area>('map')
-  const [spot,mark]=useState<Place|undefined>(deepLink?undefined:origin)
+  const [selection,mark]=useState<Selection>(deepLink?undefined:origin)
   const [noteId,selectId]=useState<string|null>(deepLink||uuid(pending?.id??null))
   const [previous,back]=useState<Area>('map')
   const [user,setUser]=useState<User|null>()
@@ -57,8 +61,12 @@ function App(){
   const [confirmation,confirm]=useState<ConfirmAction>()
   const [toast,notify]=useState(''),[warning,warn]=useState(authMessage?'Sign-in didn’t finish. Try again in this browser.':'')
   const [term,type]=useState(''),[places,results]=useState<Place[]>([]),[searching,searchState]=useState(false),[findError,failed]=useState('')
+  const [recent,remember]=useState<Place[]>([])
+  const priorSpot=useRef<Selection>(undefined)
+  const input=lookup(term,links.map)
   const searchController=useRef<AbortController|null>(null)
-  const [gps,locating]=useState(false)
+  const {fix,locating,locate,cancel}=useDeviceLocation()
+  const initialFocus=useRef(!pending&&!initialPlace&&!deepLink&&!location.search&&!location.hash)
   const searchField=useRef<HTMLInputElement>(null)
   const restored=useRef(false)
   const started=useRef('')
@@ -84,6 +92,7 @@ function App(){
         }
       }
       if(viewer.current!==next?.id){
+        remember([]);priorSpot.current=undefined
         setWho(undefined);failAccount('');started.current='';setDraft(undefined);move(false);dialog(undefined);confirm(undefined)
         if(viewer.current){history.replaceState(null,'',location.pathname);panel('map');selectId(null);mark(undefined);setCenter(defaultPlace);driver.current?.go(defaultPlace,14);change(baseView);setRadius(15);setTheme('night');type('');results([])}
         viewer.current=next?.id
@@ -130,6 +139,7 @@ function App(){
       if(e.key!=='Escape'||document.querySelector('dialog[open]'))return
       if(moving)cancelMove()
       else if(noteId)closeNote()
+      else if(area==='search')leaveSearch()
       else dismiss()
     }
     window.addEventListener('keydown',escape)
@@ -144,9 +154,22 @@ function App(){
   const items=list.data??[]
   const pins=note&&!items.some(n=>n.id===note.id)?[...items,note]:items
   const units=account?.person.units??'km'
+  const spot:Place|undefined=selection==='device'?
+    fix&&{lat:fix.lat,lng:fix.lng,name:'',detail:fix.accuracy>0?'Estimated accuracy '+distance(fix.accuracy,units):undefined}:selection
   const openArea=!!noteId||area!=='map'||!!spot&&!moving
   const atCenter=():Place=>({...center,name:''})
   function fly(p:Coord,z:number=zoom){setCenter({lat:p.lat,lng:p.lng});setZoom(z);driver.current?.go(p,z)}
+  function takeControl(){
+    initialFocus.current=false
+    cancel()
+  }
+  useEffect(()=>{
+    if(!fix||!initialFocus.current)return
+    initialFocus.current=false
+    if(area!=='map'||gate||popup||noteId||moving)return
+    mark(undefined)
+    fly(fix,15)
+  },[fix])
   function onMove(p:Coord,z:number){
     setCenter(cur=>coords(cur)===coords(p)?cur:p)
     setZoom(z)
@@ -168,6 +191,10 @@ function App(){
   }
   function navigate(next:Area){
     if(moving)cancelMove()
+    if(area==='search'&&next!=='search'){
+      searchController.current?.abort()
+      searchState(false);type('');results([]);failed('')
+    }
     if(next==='people'||next==='account'){
       if(!ready(next))return
     }
@@ -203,21 +230,54 @@ function App(){
   }
   function closeNote(){selectId(null);clearLink();panel(previous);setDim(false)}
   function showNotes(scope:Scope,g?:Circle){change({...baseView,scope,group:g?.id});navigate('notes')}
+  // Leave room for the dot above the bottom sheet on short or rotated phones.
+  useEffect(()=>{
+    if(selection!=='device')return
+    const fit=()=>setDim(compactMap.matches)
+    compactMap.addEventListener('change',fit)
+    return ()=>compactMap.removeEventListener('change',fit)
+  },[selection])
   function findMe(){
-    if(!navigator.geolocation){warn('Location isn’t available here. Search or pick a point on the map.');return}
-    locating(true);warn('')
-    navigator.geolocation.getCurrentPosition(p=>{
-      const here={lat:p.coords.latitude,lng:p.coords.longitude,name:'',detail:'Your location'}
-      locating(false);dismiss();mark(here);fly(here,16)
-    },()=>{locating(false);warn('Couldn’t get your location. Choose a point on the map or allow location in browser settings.')},{enableHighAccuracy:true,maximumAge:30000,timeout:12000})
+    initialFocus.current=false
+    warn('')
+    locate(point=>{
+      dismiss();type('');results([]);failed('');priorSpot.current=undefined
+      searchField.current?.blur()
+      setDim(compactMap.matches)
+      mark('device')
+      fly(point,Math.max(zoom,16))
+    },warn)
   }
-  function choosePlace(p:Place){
+  function enterSearch(){
+    if(area==='search'||moving)return
+    priorSpot.current=area==='map'&&!noteId?selection:undefined
+    navigate('search')
+    failed('')
+  }
+  function leaveSearch(){
+    dismiss();type('');results([]);failed('')
+    if(priorSpot.current==='device')setDim(compactMap.matches)
+    mark(priorSpot.current);priorSpot.current=undefined
+    searchField.current?.blur()
+  }
+  function choosePlace(p:Place,fromSearch=true){
+    if(fromSearch)remember(current=>rememberPlace(current,p))
     dismiss();type('');results([]);failed('');mark(p);fly(p,15)
+    searchField.current?.blur()
+  }
+  function moveResult(delta:number){
+    const options=Array.from(document.querySelectorAll<HTMLButtonElement>('.search-hits button.result'))
+    const current=options.findIndex(el=>el===document.activeElement)
+    const next=current+delta
+    if(next<0)searchField.current?.focus()
+    else options[next]?.focus()
   }
   async function search(){
     searchController.current?.abort()
+    if('place' in input){choosePlace(input.place);return}
+    if('error' in input||!input.query)return
     const c=new AbortController();searchController.current=c
-    navigate('search');searchState(true);failed('');results([])
+    enterSearch();searchState(true);failed('');results([])
     try{
       const places=await findPlace(term,c.signal)
       if(!c.signal.aborted){results(places);if(!places.length)failed('No matches. Try a different name or use coordinates.')}
@@ -238,20 +298,30 @@ function App(){
   }
   const selected=area==='people'?'people':area==='notes'?'notes':'map'
   const badges=account?account.relations.filter(p=>p.state==='inbound').length+account.groups.filter(g=>g.role==='invited').length:0
-  const searchBox=<form onSubmit={e=>{e.preventDefault();search()}} className="place-search row" role="search">
+  const searchBox=<form onSubmit={e=>{e.preventDefault();search()}} className="place-search row" role="search" aria-label="Map places">
     <button type="submit" aria-label="Find a place" disabled={!term.trim()}><Search size={20}/></button>
-    <input ref={searchField} type="text" aria-label="Search places" autoComplete="off" placeholder="Search places or coordinates" maxLength={120} value={term}
-      onFocus={()=>{if(area!=='search'&&!moving){navigate('search');failed('')}}}
+    <input ref={searchField} type="text" aria-label="Search places" autoComplete="off" placeholder="Places, coordinates or links" maxLength={2048} value={term}
+      enterKeyHint="search" onFocus={enterSearch}
+      onKeyDown={e=>{if(e.key==='ArrowDown'&&area==='search'){e.preventDefault();moveResult(1)}}}
       onChange={e=>{searchController.current?.abort();searchState(false);type(e.target.value);failed('');results([])}}/>
-    {(term||area==='search')&&<button type="button" aria-label="Clear place search" onClick={()=>{type('');results([]);failed('');dismiss()}}><X size={18}/></button>}
+    {(term||area==='search')&&<button type="button" aria-label="Clear place search" onClick={()=>{if(!term)return leaveSearch()
+        searchController.current?.abort();searchState(false);type('');results([]);failed('');searchField.current?.focus()}}><X size={18}/></button>}
   </form>
+  function placeResult(p:Place,i:number){
+    return <button key={p.name+i} className="row result" onClick={()=>choosePlace(p)}>
+      <span className="mini"><MapPin/></span><span className="grow"><strong>{p.name||coords(p)}</strong><small>{p.detail||coords(p)}</small></span><ChevronRight size={16}/>
+    </button>
+  }
   const hidePopup=()=>dialog(undefined)
   const waiting=!list.error&&!list.data||user===undefined
-  const panelTitle=noteId?(previous==='notes'?'Back to notes':previous==='stack'?'Back to pin':'Note'):spot&&area==='map'?'Selected place':scopes[area]
+  const onDevice=selection==='device'&&area==='map'&&!noteId
+  const panelTitle=onDevice?'My location':noteId?(previous==='notes'?'Back to notes':previous==='stack'?'Back to pin':'Note'):spot&&area==='map'?'Selected place':scopes[area]
   const showBack=noteId&&(previous==='notes'||previous==='stack')||area==='admin'
   const popupOpen=gate||popup||confirmation
-  return <main className={'geo-app theme-'+theme+(openArea?' panel-open':'')+(dim?' minimised':'')+(moving?' repositioning':'')+(area==='search'?' looking':'')}>
-    <Atlas control={driver} center={center} zoom={zoom} theme={theme} notes={pins} selected={noteId??undefined} me={user?.id} cursor={spot} moved={onMove} pick={pick}
+  return <main onPointerDownCapture={takeControl} onWheelCapture={takeControl} onKeyDownCapture={takeControl}
+    className={'geo-app theme-'+theme+(openArea?' panel-open':'')+(dim?' minimised':'')+(moving?' repositioning':'')+(area==='search'?' looking':'')}>
+    <h1 className="sr-only">GeoNotes map</h1>
+    <Atlas control={driver} center={center} zoom={zoom} theme={theme} notes={pins} selected={noteId??undefined} me={user?.id} cursor={selection==='device'?undefined:spot} position={fix} moved={onMove} pick={pick}
       open={all=>{
         if(moving)return
         if(all.length===1)showNote(all[0])
@@ -275,7 +345,9 @@ function App(){
         <button type="button" className="map-tool" aria-label="Zoom out" onClick={()=>driver.current?.zoomBy(-1)}><Minus/></button>
       </div>
       <button className="map-tool" aria-label="Map layers" onClick={()=>area==='layers'?dismiss():navigate('layers')}><Layers/></button>
-      <button className="map-tool" aria-label="Locate me" onClick={findMe} disabled={gps}>{gps?<RotateCw className="spinning"/>:<LocateFixed/>}</button>
+      <button className={'map-tool'+(fix?' has-location':'')} aria-label="Locate me" title="My location" aria-busy={locating} onClick={findMe} disabled={locating}>
+        {locating?<RotateCw className="spinning"/>:<LocateFixed/>}
+      </button>
     </nav>
     {!moving&&(!openArea||area==='notes'&&!noteId)&&<div className="map-main">
       <button className="action add" onClick={()=>compose(area==='notes'&&view.group?account?.groups.find(g=>g.id===view.group):undefined)} aria-label="New note">
@@ -291,28 +363,36 @@ function App(){
       {[['mint','You'],['blue','Friends'],['peach','Groups'],['pink','Public']].map(([c,label])=><span key={c}><i style={{backgroundColor:'var(--'+c+')'}}/>{label}</span>)}
       <button aria-label="Hide legend" onClick={()=>showLegend(false)}><X size={14}/></button>
     </div>}
-    {openArea&&!moving&&<aside className={'map-panel panel-'+(noteId?'note':area)} aria-label={panelTitle}>
+    {openArea&&!moving&&<aside className={'map-panel panel-'+(noteId?'note':area)+(onDevice?' device-panel':'')} aria-label={panelTitle}>
       <div className="panel-head row">
         {showBack&&<button className="mini" aria-label="Back" onClick={()=>noteId?closeNote():navigate('account')}><ChevronLeft/></button>}
         <button className="minimise grow" type="button" onClick={()=>setDim(!dim)} aria-expanded={!dim} aria-label={dim?'Expand panel':'Collapse panel'}><i/><span>{dim?(note?.title||spot?.name||panelTitle):panelTitle}</span></button>
-        <button className="mini" aria-label="Close panel" onClick={dismiss}><X/></button>
+        <button className="mini" aria-label="Close panel" onClick={area==='search'?leaveSearch:dismiss}><X/></button>
       </div>
       <div className="info-scroll" hidden={dim}>
+        {!note&&!(area==='map'&&spot)&&<h2 className="sr-only">{panelTitle}</h2>}
         {noteId?(detail.error?<Problem error={detail.error} retry={detail.refresh}/>:!detail.data||user===undefined?<Wait/>:note?
           <Detail n={note} account={account} edit={startEditing} share={()=>dialog('share')} report={()=>dialog('report')} confirm={confirm} askLogin={()=>ready('open')}
             finish={(msg,action)=>{if(action==='trash'||action==='restore')closeNote();refresh(msg)}}/>:
           <Empty title="Note unavailable"><p>{user?'The owner may have changed access or removed it.':'If this pin was shared with you, sign in to see it.'}</p>
             {!user&&<button className="action" onClick={()=>ready('open')}>Sign in</button>}</Empty>):
-          area==='map'&&spot?<PlaceCard p={spot} write={()=>compose()} share={()=>dialog('share')}/>:
-          area==='search'?<div className="stack search-hits">
-            {searching?<Wait label="Searching places…"/>:findError?<Problem error={findError} retry={search}/>:places.length?places.map((p,i)=>
-              <button key={p.name+i} className="row result" onClick={()=>choosePlace(p)}>
-                <span className="mini"><MapPin/></span><span className="grow"><strong>{p.name||coords(p)}</strong><small>{p.detail||coords(p)}</small></span><ChevronRight size={16}/>
-              </button>):<>
-              {term.trim()?<button className="row result" onClick={search}><Search size={19}/><strong>Search for “{term}”</strong></button>:
-                <><button className="row result" onClick={findMe}><LocateFixed size={19}/>My location</button>
-                <button className="row result" onClick={()=>choosePlace(atCenter())}><Crosshair size={19}/><span className="grow">Map centre<small>{coords(center)}</small></span></button></>}
-            </>}
+          area==='map'&&spot?<PlaceCard p={spot} current={selection==='device'} write={()=>compose()} share={()=>dialog({share:spot})}/>:
+          area==='search'?<div className="stack search-hits" onKeyDown={e=>{
+            if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();moveResult(e.key==='ArrowDown'?1:-1)}
+          }}>
+            {searching?<Wait label="Searching places…"/>:findError?<Problem error={findError} retry={search}/>:
+              'error' in input?<p className="lookup-warning" role="status">{input.error}</p>:
+              'place' in input?placeResult(input.place,0):
+              places.length?places.map(placeResult):
+              input.query?<button className="row result" onClick={search}><Search size={19}/><strong>Search for “{term}”</strong></button>:
+              <>
+                <button className="row result" onClick={findMe} disabled={locating}>{locating?<RotateCw className="spinning" size={19}/>:<LocateFixed size={19}/>}My location</button>
+                <button className="row result" onClick={()=>choosePlace(atCenter(),false)}><Crosshair size={19}/><span className="grow">Map centre<small>{coords(center)}</small></span></button>
+                {recent.length>0&&<>
+                  <div className="recent-row row between"><strong>Recent in this tab</strong><button className="text-link" onClick={()=>remember([])}>Clear recent</button></div>
+                  {recent.map(placeResult)}
+                </>}
+              </>}
           </div>:
           area==='layers'?<div className="stack layer-select">
             <Rail<Theme> value={theme} label="Map style" options={[{id:'night',text:'Night',icon:<Moon/>},{id:'day',text:'Day',icon:<Sun/>}]} onChange={setTheme}/>
@@ -349,7 +429,8 @@ function App(){
         restored.current=false;selectId(id);history.replaceState(null,'','?note='+id);refresh('Note saved')
       }}/>}
     {popup==='report'&&note&&<ReportDialog n={note} close={hidePopup} submitted={()=>{hidePopup();refresh('Report sent')}}/>}
-    {popup==='share'&&(spot||note)&&<Share note={note} place={spot} close={hidePopup}/>}
+    {popup==='share'&&note&&<Share note={note} close={hidePopup}/>}
+    {typeof popup==='object'&&<Share place={popup.share} close={hidePopup}/>}
     {confirmation&&<Confirm action={confirmation} close={()=>confirm(undefined)}/>}
   </main>
 }

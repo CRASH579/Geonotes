@@ -1,10 +1,10 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {MapPinOff,RotateCw} from 'lucide-react'
-import {groupPins,type Driver,type OpenMap} from './graphics'
+import {groupPins,type DeviceFix,type Driver,type OpenMap} from './graphics'
 import type {Coord,Note,Theme} from './domain'
 
 type Props=Pick<OpenMap,'center'|'zoom'|'pick'|'open'|'moved'>&{
-  notes:Note[],me?:string,cursor?:Coord,selected?:string,theme:Theme,
+  notes:Note[],me?:string,position?:DeviceFix,cursor?:Coord,selected?:string,theme:Theme,
   control:{current:Driver|null}
 }
 export function Atlas(props:Props){
@@ -13,7 +13,7 @@ export function Atlas(props:Props){
   const [phase,setPhase]=useState<'loading'|'ready'|'offline'>('loading')
   const [reload,retry]=useState(0)
   const [raster,change]=useState(false)
-  const {control,theme,notes,me,cursor,selected,zoom}=props
+  const {control,theme,notes,me,position,cursor,selected,zoom}=props
   useLayoutEffect(()=>{state.current=props})
   useEffect(()=>{
     const host=document.createElement('div')
@@ -21,7 +21,11 @@ export function Atlas(props:Props){
     container.current!.appendChild(host)
     let gone=false,driver:Driver|undefined
     const o:OpenMap={
-      host,center:state.current.center,theme:state.current.theme,zoom:state.current.zoom,
+      host,theme:state.current.theme,
+      // Imports and style loading can outlast the first location fix. Start at
+      // the latest requested view instead of animating from the old one.
+      get center(){return state.current.center},
+      get zoom(){return state.current.zoom},
       pick:(p,label)=>!gone&&state.current.pick(p,label),
       open:items=>!gone&&state.current.open(items),
       moved:(p,z)=>!gone&&state.current.moved(p,z),
@@ -39,8 +43,8 @@ export function Atlas(props:Props){
       driver=d
       control.current=d
       const t=state.current
-      if(t.center!==o.center)d.go(t.center,t.zoom)
       d.layer(t.theme)
+      d.position(t.position)
       const marks=groupPins(t.notes,t.zoom,t.selected)
       if(t.cursor)marks.push({coord:t.cursor,selected:true})
       d.marks(marks,t.me)
@@ -53,6 +57,7 @@ export function Atlas(props:Props){
     if(cursor)marks.push({coord:cursor,selected:true})
     control.current?.marks(marks,me)
   },[control,notes,zoom,cursor,selected,me])
+  useEffect(()=>control.current?.position(position),[control,position])
   useEffect(()=>control.current?.layer(theme),[control,theme])
   return <div className="atlas" data-view={raster?'raster':'vector'} data-state={phase} ref={container}>
     {phase==='loading'&&<div className="map-load" role="status">Opening map…</div>}

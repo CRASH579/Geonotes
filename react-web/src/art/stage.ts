@@ -34,9 +34,12 @@ export function mount(host:HTMLElement,model:SceneModel,initial:number){
   let mouseX=0,mouseY=0,yaw=0,roll=0,step=initial,spin=0,drag=false,start=0,previous=0
   let raf=0,active=true,last=-200
   const indicator=host.parentElement!.querySelector<HTMLElement>('[data-bubble]')
+  const buttons=Array.from(host.parentElement!.querySelectorAll<HTMLElement>('[data-marker]'))
   const dir=new T.Vector3()
+  let bubbleWidth=0
   const measure=()=>{
     const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1)
+    bubbleWidth=indicator?.offsetWidth??0
     const size=Math.max(model.height,model.width*h/w)
     camera.top=size/2
     camera.bottom=-size/2
@@ -58,8 +61,21 @@ export function mount(host:HTMLElement,model:SceneModel,initial:number){
     const anchor=model.anchors?.[step]
     if(anchor && indicator){
       anchor.getWorldPosition(dir).project(camera)
-      indicator.style.left=((dir.x+1)*50)+'%'
+      const w=host.clientWidth, offset=bubbleWidth/2
+      const pin=(dir.x+1)*w/2
+      const x=Math.min(w-offset,Math.max(offset,pin))
+      indicator.style.left=x+'px'
+      indicator.style.setProperty('--pointer',Math.min(bubbleWidth-14,Math.max(14,pin-x+offset))+'px')
       indicator.style.top=((1-dir.y)*50)+'%'
+    }
+    // Keep the DOM hit targets centred on the three pin holes as the city turns.
+    for(const [index,button] of buttons.entries()){
+      const marker=model.anchors?.[index]?.parent
+      if(!marker)continue
+      marker.localToWorld(dir.set(0,1.06,.09)).project(camera)
+      button.style.left=((dir.x+1)*50)+'%'
+      button.style.top=((1-dir.y)*50)+'%'
+      button.style.zIndex=String(Math.round(100*(1-dir.z)))
     }
     host.dataset.ready='true'
   }
@@ -95,6 +111,7 @@ export function mount(host:HTMLElement,model:SceneModel,initial:number){
   const resize=new ResizeObserver(()=>{measure();request()})
   const watch=new IntersectionObserver(entries=>{active=entries[0].isIntersecting;request()})
   watch.observe(host);resize.observe(host)
+  if(indicator)resize.observe(indicator)
   host.addEventListener('pointerdown',down)
   host.addEventListener('pointermove',move)
   host.addEventListener('pointerleave',leave)

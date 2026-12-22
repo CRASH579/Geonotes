@@ -1,9 +1,10 @@
 import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { markerNode,type Driver,type OpenMap } from './graphics'
+import { deviceNode,markerNode,type Driver,type OpenMap } from './graphics'
 
 export async function raster(o:OpenMap):Promise<Driver>{
   const m=L.map(o.host,{zoomControl:false,attributionControl:false,minZoom:2,maxZoom:19,zoomSnap:.25})
+  let device:L.Marker|undefined
   const layers=L.layerGroup().addTo(m)
   const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
     attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>'})
@@ -20,6 +21,12 @@ export async function raster(o:OpenMap):Promise<Driver>{
   return {
     go(p,z){m.setView([p.lat,p.lng],z===undefined?m.getZoom():z+1,{animate:!matchMedia('(prefers-reduced-motion:reduce)').matches})},
     zoomBy(d){m.setZoom(m.getZoom()+d)},layer,resize(){m.invalidateSize()},
+    position(p){
+      if(!p){device?.remove();device=undefined;return}
+      if(device){device.setLatLng([p.lat,p.lng]);return}
+      const icon=L.divIcon({className:'device-holder',html:deviceNode(),iconSize:[20,20],iconAnchor:[10,10]})
+      device=L.marker([p.lat,p.lng],{icon,keyboard:false,interactive:false,zIndexOffset:1000}).addTo(m)
+    },
     marks(list,me){
       layers.clearLayers()
       for(const item of list){

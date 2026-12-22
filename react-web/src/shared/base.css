@@ -89,5 +89,8 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--mint);box-s
  .sheet-head h2{font-size:1.45rem}
 }
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important;animation-iteration-count:1!important}
+ /* A global nonzero transition duration animates even plain font and layout changes. */
+ *,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;transition:none!important;scroll-behavior:auto!important;animation-iteration-count:1!important}
 }
+.phone-code{display:grid;place-items:center}
+.phone-code svg{display:block;border-radius:16px;width:min(240px,100%);height:auto;background:#fff;aspect-ratio:1}

@@ -5,7 +5,8 @@ import {renderToString} from 'react-dom/server'
 import {resolve} from 'node:path'
 
 const root=resolve(import.meta.dirname,'..')
-const vite=await createServer({root,appType:'custom',mode:'production',
+// Production SSR must never invalidate the running developer server's optimized modules.
+const vite=await createServer({root,appType:'custom',mode:'production',cacheDir:'node_modules/.vite-prerender',
   server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true,include:[]}})
 try {
   // Render only the public pages. Map state, accounts and pins never enter these files.

@@ -2,7 +2,7 @@ import {Map as Atlas,Marker,AttributionControl,setWorkerUrl,setWorkerCount,type 
 import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Theme } from './domain'
-import { markerNode,type OpenMap,type Driver } from './graphics'
+import { deviceNode,markerNode,type OpenMap,type Driver } from './graphics'
 
 setWorkerUrl(worker)
 setWorkerCount(Math.max(1,Math.min(3,Math.floor((navigator.hardwareConcurrency||4)/2))))
@@ -56,11 +56,14 @@ export async function vector(o:OpenMap):Promise<Driver>{
     transformRequest:(url)=>{if(url.startsWith(host+'/')||url.startsWith(location.origin+'/'))return {url};throw Error('Unknown map origin')}})
   m.touchZoomRotate.disableRotation()
   m.addControl(new AttributionControl({compact:true}),'bottom-right')
+  let device:Marker|undefined
   let markers:Marker[]=[],errors=0,dead=false,tiles=false
   const resize=()=>{
-    const w=o.host.clientWidth
+    const w=o.host.clientWidth,left=w>900?310:0,bottom=w<=760&&o.host.clientHeight>530?100:0
     m.resize()
-    m.setPadding(w>900?{left:310,bottom:0,top:0,right:0}:{top:0,left:0,bottom:w>700?0:100,right:0})
+    // MapLibre's setPadding interrupts an active recenter even when unchanged.
+    const padding=m.getPadding()
+    if(padding.left!==left||padding.bottom!==bottom)m.setPadding({left,bottom,top:0,right:0})
   }
   resize()
   let fallback=window.setTimeout(()=>{if(!dead&&!tiles)o.failed()},16500)
@@ -86,11 +89,17 @@ export async function vector(o:OpenMap):Promise<Driver>{
     go(p,z){m.easeTo({center:[p.lng,p.lat],zoom:z??m.getZoom(),duration:530})},
     zoomBy(d){m.easeTo({zoom:m.getZoom()+d,duration:230})},
     layer(t){if(mode===t)return;mode=t;style(t).then(st=>{if(!dead&&mode===t)m.setStyle(st,{diff:false})}).catch(()=>{if(!dead&&mode===t)o.failed()})},
+    position(p){
+      if(!p){device?.remove();device=undefined;return}
+      if(device)device.setLngLat([p.lng,p.lat])
+      else device=new Marker({element:deviceNode(),anchor:'center',subpixelPositioning:true})
+        .setLngLat([p.lng,p.lat]).addTo(m)
+    },
     resize,marks(list,me){
       for(const pin of markers)pin.remove()
       markers=list.map(item=>new Marker({element:markerNode(item,me,o.open),anchor:'bottom',subpixelPositioning:true})
         .setLngLat([item.coord.lng,item.coord.lat]).addTo(m))
     },
-    destroy(){dead=true;clearTimeout(fallback);markers=[];m.remove()}
+    destroy(){dead=true;clearTimeout(fallback);device?.remove();markers=[];m.remove()}
   }
 }

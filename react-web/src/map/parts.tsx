@@ -77,7 +77,7 @@ export function NoteTile({n,open,me,unit}:{n:Note,open:()=>void,me?:string,unit:
 export function SearchBox({initial='',hint,onSearch,live=false}:{initial?:string,hint:string,onSearch:(s:string)=>void,live?:boolean}){
   const [text,set]=useState(initial)
   useEffect(()=>set(initial),[initial])
-  return <form className="filter-search row" role="search" onSubmit={e=>{e.preventDefault();onSearch(text)}}>
+  return <form className="filter-search row" role="search" aria-label={hint} onSubmit={e=>{e.preventDefault();onSearch(text)}}>
     <input type="search" aria-label={hint} value={text} placeholder={hint} maxLength={100} onChange={e=>{
       set(e.target.value)
       if(live||!e.target.value)onSearch(e.target.value)
