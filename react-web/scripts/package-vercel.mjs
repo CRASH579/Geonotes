@@ -15,7 +15,9 @@ if(!db||!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(db))throw Error('Set the 
 if(process.argv[2]&&!existsSync(join(dest,'project.json')))throw Error('The release directory must be linked to the GeoNotes Vercel project')
 if(existsSync(join(dest,'project.json'))){
   const project=JSON.parse(readFileSync(join(dest,'project.json'),'utf8'))
-  if(project.projectName!=='geonotes-in')throw Error('Expected a personal geonotes-in project')
+  // Hosted builds can provide only the project and team IDs in project.json.
+  const hostedName=process.env.VERCEL==='1'&&!process.argv[2]?process.env.VERCEL_PROJECT_NAME:undefined
+  if((project.projectName??hostedName)!=='geonotes-in')throw Error('Expected a personal geonotes-in project')
 }
 const geoShots=['map','nearby','compose','share'].flatMap(view=>['geonotes-'+view+'.webp','geonotes-'+view+'-phone.webp'])
 for(const file of ['index.html','404.html','web/index.html','utkarsh/index.html','terms/index.html','privacy/index.html','Utkarsh-Jain.pdf',
